@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Field Journal — Yātrā</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Mono:wght@300;400;500&family=Nunito:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ink:        #1A1612;
+  --ink2:       #3D3530;
+  --warm:       #6B5B4E;
+  --muted:      #A0918A;
+  --sand:       #EDE5D8;
+  --parchment:  #F5F0E8;
+  --paper:      #FDFAF5;
+  --gold:       #C4963A;
+  --gold-dim:   rgba(196,150,58,0.12);
+  --rust:       #8B4A2F;
+  --sage:       #4E6E4E;
+  --sage-dim:   rgba(78,110,78,0.1);
+  --sky:        #3A6880;
+  --sky-dim:    rgba(58,104,128,0.1);
+  --red-dim:    rgba(180,60,40,0.1);
+  --red:        #B43C28;
+  --border:     rgba(90,70,50,0.1);
+  --border2:    rgba(90,70,50,0.18);
+  --shadow:     0 2px 16px rgba(26,22,18,0.08);
+  --shadow-lg:  0 8px 32px rgba(26,22,18,0.12);
+}
+
+html, body {
+  height: 100%; background: var(--sand);
+  font-family: 'Nunito', sans-serif;
+  font-weight: 300; color: var(--ink);
+  overflow: hidden;
+}
+
+/* ── SHELL ── */
+.shell {
+  max-width: 420px; height: 100vh;
+  margin: 0 auto;
+  display: flex; flex-direction: column;
+  background: var(--parchment);
+  position: relative; overflow: hidden;
+}
+
+/* ── SCREENS ── */
+.screen {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  opacity: 0; pointer-events: none;
+  transform: translateX(30px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  overflow: hidden;
+}
+.screen.active {
+  opacity: 1; pointer-events: all;
+  transform: translateX(0);
+}
+.screen.slide-left { transform: translateX(-30px); opacity: 0; pointer-events: none; }
+
+/* ── HEADER ── */
+.topbar {
+  background: var(--paper);
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 1.25rem 0.85rem;
+  flex-shrink: 0;
+}
+.topbar-row {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.topbar-title {
+  font-family: 'Lora', serif;
+  font-size: 1.1rem; font-weight: 500; color: var(--ink);
+}
+.topbar-sub {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; color: var(--muted); margin-top: 2px;
+  letter-spacing: 0.05em;
+}
+.icon-btn {
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 1px solid var(--border2);
+  background: var(--parchment);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 16px;
+  transition: background 0.2s;
+}
+.icon-btn:hover { background: var(--sand); }
+.back-btn {
+  display: flex; align-items: center; gap: 6px;
+  background: none; border: none; cursor: pointer;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; color: var(--warm);
+  padding: 0;
+}
+.back-btn:hover { color: var(--ink); }
+
+/* ── SCROLL CONTENT ── */
+.scroll-body {
+  flex: 1; overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 1.25rem;
+}
+.scroll-body::-webkit-scrollbar { width: 3px; }
+.scroll-body::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+/* ── DASHBOARD ── */
+.program-banner {
+  background: var(--ink); border-radius: 12px;
+  padding: 1.25rem; margin-bottom: 1rem;
+  position: relative; overflow: hidden;
+}
+.program-banner::before {
+  content: '';
+  position: absolute; top: -30px; right: -30px;
+  width: 120px; height: 120px;
+  background: radial-gradient(circle, rgba(196,150,58,0.2), transparent 70%);
+}
+.prog-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 6px;
+}
+.prog-name {
+  font-family: 'Lora', serif;
+  font-size: 1.1rem; color: #EDE5D8; font-weight: 500;
+  margin-bottom: 0.5rem; line-height: 1.3;
+}
+.prog-meta {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; color: rgba(237,229,216,0.5);
+  display: flex; gap: 1rem;
+}
+.prog-pills {
+  display: flex; gap: 6px; margin-top: 0.75rem; flex-wrap: wrap;
+}
+.prog-pill {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px; padding: 3px 10px; border-radius: 999px;
+  background: rgba(255,255,255,0.08); color: rgba(237,229,216,0.7);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.day-progress {
+  background: var(--paper); border: 1px solid var(--border);
+  border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1rem;
+}
+.dp-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.dp-label { font-size: 12px; color: var(--warm); }
+.dp-val {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; color: var(--gold);
+}
+.dp-bar { height: 4px; background: var(--sand); border-radius: 2px; overflow: hidden; }
+.dp-fill { height: 100%; background: var(--gold); border-radius: 2px; transition: width 0.6s ease; }
+.dp-days { display: flex; gap: 5px; margin-top: 10px; }
+.dp-day {
+  flex: 1; height: 28px; border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  border: 1px solid var(--border); background: var(--parchment);
+  color: var(--muted); cursor: pointer; transition: all 0.2s;
+}
+.dp-day.done { background: var(--sage-dim); border-color: rgba(78,110,78,0.3); color: var(--sage); }
+.dp-day.today { background: var(--gold-dim); border-color: rgba(196,150,58,0.4); color: var(--gold); font-weight: 500; }
+
+.section-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 0.75rem; margin-top: 0.25rem;
+}
+
+.prompt-cards { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1rem; }
+.prompt-card {
+  background: var(--paper); border: 1px solid var(--border);
+  border-radius: 10px; padding: 1rem 1.25rem;
+  display: flex; gap: 12px; align-items: flex-start;
+  cursor: pointer; transition: all 0.2s;
+  position: relative; overflow: hidden;
+}
+.prompt-card::before {
+  content: ''; position: absolute;
+  left: 0; top: 0; bottom: 0; width: 3px;
+  background: var(--card-accent, var(--gold));
+  border-radius: 3px 0 0 3px;
+}
+.prompt-card:hover { background: var(--parchment); border-color: var(--border2); }
+.prompt-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+.prompt-body { flex: 1; min-width: 0; }
+.prompt-theme {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 3px;
+}
+.prompt-text { font-size: 13px; color: var(--ink2); line-height: 1.5; }
+.prompt-status { flex-shrink: 0; margin-top: 2px; }
+.status-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  border: 1.5px solid var(--border2);
+}
+.status-dot.done { background: var(--sage); border-color: var(--sage); }
+.status-dot.partial { background: var(--gold); border-color: var(--gold); }
+
+.entries-list { display: flex; flex-direction: column; gap: 8px; }
+.entry-card {
+  background: var(--paper); border: 1px solid var(--border);
+  border-radius: 10px; padding: 1rem 1.25rem;
+  cursor: pointer; transition: all 0.2s;
+}
+.entry-card:hover { border-color: var(--border2); }
+.entry-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+.entry-title { font-size: 13px; font-weight: 500; color: var(--ink); line-height: 1.4; }
+.entry-time {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; color: var(--muted); flex-shrink: 0; margin-left: 8px;
+}
+.entry-preview { font-size: 12px; color: var(--warm); line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.entry-footer { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.entry-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px; padding: 2px 8px; border-radius: 999px;
+  background: var(--sand); color: var(--warm);
+  border: 1px solid var(--border);
+}
+.entry-tag.geo { background: var(--sky-dim); color: var(--sky); border-color: rgba(58,104,128,0.2); }
+
+.empty-state {
+  text-align: center; padding: 2.5rem 1.5rem;
+  color: var(--muted);
+}
+.empty-icon { font-size: 2.5rem; margin-bottom: 0.75rem; opacity: 0.4; }
+.empty-text { font-size: 13px; line-height: 1.6; }
+
+/* ── FAB ── */
+.fab {
+  position: absolute; bottom: 1.5rem; right: 1.5rem;
+  width: 52px; height: 52px; border-radius: 50%;
+  background: var(--ink); border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; color: var(--paper);
+  box-shadow: var(--shadow-lg);
+  transition: transform 0.2s, background 0.2s;
+  z-index: 10;
+}
+.fab:hover { transform: scale(1.05); background: var(--gold); }
+.fab:active { transform: scale(0.96); }
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  background: var(--paper); border-top: 1px solid var(--border);
+  display: flex; padding: 0.6rem 0 0.5rem;
+  flex-shrink: 0;
+}
+.nav-tab {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; gap: 3px; cursor: pointer;
+  padding: 4px 0; border: none; background: none;
+  transition: opacity 0.2s;
+}
+.nav-tab-icon { font-size: 18px; line-height: 1; }
+.nav-tab-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px; letter-spacing: 0.06em; color: var(--muted);
+}
+.nav-tab.active .nav-tab-label { color: var(--gold); }
+.nav-tab.active .nav-tab-icon { filter: saturate(1.4); }
+
+/* ── WRITE SCREEN ── */
+.write-topbar {
+  background: var(--paper); border-bottom: 1px solid var(--border);
+  padding: 0.85rem 1.25rem; flex-shrink: 0;
+}
+.write-topbar-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 8px;
+}
+.prompt-banner {
+  background: var(--gold-dim); border: 1px solid rgba(196,150,58,0.25);
+  border-radius: 8px; padding: 0.75rem 1rem;
+  font-size: 12px; color: var(--ink2); line-height: 1.5;
+  font-style: italic;
+}
+.prompt-banner strong { font-style: normal; color: var(--gold); font-size: 10px; font-family: 'DM Mono', monospace; text-transform: uppercase; letter-spacing: 0.1em; display: block; margin-bottom: 3px; }
+
+.write-meta {
+  display: flex; gap: 8px; padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0; flex-wrap: wrap;
+}
+.meta-chip {
+  display: flex; align-items: center; gap: 5px;
+  background: var(--parchment); border: 1px solid var(--border);
+  border-radius: 999px; padding: 4px 10px;
+  font-family: 'DM Mono', monospace; font-size: 10px; color: var(--warm);
+  cursor: pointer; transition: background 0.2s;
+}
+.meta-chip:hover { background: var(--sand); }
+.meta-chip-icon { font-size: 12px; }
+
+.write-area-wrap { flex: 1; overflow-y: auto; padding: 1.25rem; }
+.write-title-input {
+  width: 100%; border: none; background: transparent; outline: none;
+  font-family: 'Lora', serif; font-size: 1.2rem; font-weight: 500;
+  color: var(--ink); margin-bottom: 0.75rem; resize: none;
+  line-height: 1.3;
+}
+.write-title-input::placeholder { color: var(--muted); }
+.write-divider { height: 1px; background: var(--border); margin-bottom: 1rem; }
+.write-body-input {
+  width: 100%; border: none; background: transparent; outline: none;
+  font-family: 'Lora', serif; font-size: 14px; color: var(--ink2);
+  line-height: 1.9; resize: none; min-height: 200px;
+}
+.write-body-input::placeholder { color: var(--muted); font-style: italic; }
+
+.write-toolbar {
+  background: var(--paper); border-top: 1px solid var(--border);
+  padding: 0.6rem 1.25rem;
+  display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+}
+.toolbar-btn {
+  padding: 6px 12px; border-radius: 6px;
+  border: 1px solid var(--border); background: transparent;
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  color: var(--warm); cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; gap: 5px;
+}
+.toolbar-btn:hover { background: var(--sand); border-color: var(--border2); color: var(--ink); }
+.toolbar-save {
+  margin-left: auto;
+  background: var(--ink); color: var(--paper); border-color: var(--ink);
+}
+.toolbar-save:hover { background: var(--gold); border-color: var(--gold); color: var(--paper); }
+
+/* ── PROMPTS SCREEN ── */
+.program-select { display: flex; gap: 8px; margin-bottom: 1rem; overflow-x: auto; padding-bottom: 4px; }
+.prog-chip {
+  flex-shrink: 0;
+  padding: 6px 14px; border-radius: 999px;
+  border: 1px solid var(--border2); background: var(--paper);
+  font-family: 'DM Mono', monospace; font-size: 10px;
+  color: var(--warm); cursor: pointer; transition: all 0.2s;
+}
+.prog-chip.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+.prompt-full-card {
+  background: var(--paper); border: 1px solid var(--border);
+  border-radius: 12px; padding: 1.25rem; margin-bottom: 10px;
+  cursor: pointer; transition: all 0.2s;
+}
+.prompt-full-card:hover { border-color: var(--border2); background: var(--parchment); }
+.pfc-header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
+.pfc-icon { font-size: 24px; flex-shrink: 0; }
+.pfc-meta { flex: 1; }
+.pfc-theme {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 3px;
+}
+.pfc-question { font-size: 14px; color: var(--ink); line-height: 1.5; font-weight: 400; }
+.pfc-context {
+  font-size: 12px; color: var(--warm); line-height: 1.7;
+  border-top: 1px solid var(--border); padding-top: 10px; margin-top: 8px;
+}
+.pfc-tags { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.pfc-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px; padding: 2px 8px; border-radius: 3px;
+  background: var(--sand); color: var(--warm); border: 1px solid var(--border);
+}
+
+/* ── ENTRY VIEW ── */
+.entry-view-body {
+  flex: 1; overflow-y: auto; padding: 1.5rem 1.25rem;
+}
+.ev-meta {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.25rem;
+}
+.ev-chip {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; padding: 3px 10px; border-radius: 999px;
+  background: var(--sand); color: var(--warm); border: 1px solid var(--border);
+  display: flex; align-items: center; gap: 5px;
+}
+.ev-title {
+  font-family: 'Lora', serif;
+  font-size: 1.3rem; font-weight: 500; color: var(--ink);
+  line-height: 1.3; margin-bottom: 1rem;
+}
+.ev-prompt-ref {
+  background: var(--gold-dim); border: 1px solid rgba(196,150,58,0.2);
+  border-radius: 8px; padding: 0.75rem 1rem;
+  font-size: 12px; color: var(--ink2); font-style: italic;
+  margin-bottom: 1.25rem; line-height: 1.5;
+}
+.ev-body {
+  font-family: 'Lora', serif;
+  font-size: 14px; line-height: 1.9; color: var(--ink2);
+}
+.ev-ai-section {
+  margin-top: 2rem; background: var(--paper);
+  border: 1px solid var(--border); border-radius: 10px;
+  overflow: hidden;
+}
+.ev-ai-header {
+  padding: 0.75rem 1rem; background: var(--sand);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+}
+.ev-ai-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; letter-spacing: 0.08em; color: var(--warm);
+  text-transform: uppercase;
+}
+.ai-badge {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px; padding: 2px 7px; border-radius: 3px;
+  background: var(--sage-dim); color: var(--sage); border: 1px solid rgba(78,110,78,0.2);
+  margin-left: auto;
+}
+.ev-ai-body { padding: 1rem; font-size: 13px; color: var(--ink2); line-height: 1.7; }
+.ev-ai-link {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; color: var(--sky);
+  display: block; margin-top: 8px; text-decoration: none;
+  border-top: 1px solid var(--border); padding-top: 8px;
+}
+
+/* ── EXPORT SCREEN ── */
+.export-preview {
+  background: var(--paper); border: 1px solid var(--border);
+  border-radius: 12px; overflow: hidden; margin-bottom: 1rem;
+}
+.ep-header {
+  background: var(--ink); padding: 1.25rem;
+  position: relative; overflow: hidden;
+}
+.ep-header::before {
+  content: ''; position: absolute; top: -20px; right: -20px;
+  width: 80px; height: 80px;
+  background: radial-gradient(circle, rgba(196,150,58,0.3), transparent 70%);
+}
+.ep-program {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 4px;
+}
+.ep-student {
+  font-family: 'Lora', serif;
+  font-size: 1.1rem; color: #EDE5D8; font-weight: 500;
+}
+.ep-stats {
+  display: flex; gap: 1.5rem; margin-top: 10px;
+}
+.ep-stat-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 1.2rem; color: var(--paper); line-height: 1;
+}
+.ep-stat-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px; color: rgba(237,229,216,0.5); margin-top: 2px;
+  text-transform: uppercase; letter-spacing: 0.08em;
+}
+.ep-body { padding: 1rem 1.25rem; }
+.ep-section-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 8px; margin-top: 12px;
+}
+.ep-entry-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 7px 0; border-bottom: 1px solid var(--border);
+  font-size: 12px; color: var(--ink2);
+}
+.ep-entry-row:last-child { border-bottom: none; }
+.ep-entry-date {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; color: var(--muted);
+}
+.export-actions { display: flex; flex-direction: column; gap: 8px; }
+.export-btn {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--paper); border: 1px solid var(--border2);
+  border-radius: 10px; padding: 1rem 1.25rem;
+  cursor: pointer; transition: all 0.2s; width: 100%;
+  text-align: left;
+}
+.export-btn:hover { background: var(--parchment); border-color: var(--gold); }
+.export-btn-icon { font-size: 22px; }
+.export-btn-title { font-size: 13px; font-weight: 500; color: var(--ink); margin-bottom: 2px; }
+.export-btn-sub { font-size: 11px; color: var(--muted); }
+.export-btn-arrow { margin-left: auto; color: var(--muted); font-size: 16px; }
+
+/* ── MOOD PICKER ── */
+.mood-row { display: flex; gap: 8px; margin-top: 0.5rem; }
+.mood-opt {
+  flex: 1; padding: 8px 4px; border-radius: 8px;
+  border: 1px solid var(--border); background: transparent;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  cursor: pointer; transition: all 0.2s; font-size: 18px;
+}
+.mood-opt span {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px; color: var(--muted); letter-spacing: 0.04em;
+}
+.mood-opt.selected { background: var(--gold-dim); border-color: rgba(196,150,58,0.4); }
+.mood-opt:hover { background: var(--sand); }
+
+/* ── TOAST ── */
+.toast {
+  position: absolute; bottom: 80px; left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--ink); color: var(--paper);
+  padding: 10px 20px; border-radius: 999px;
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  opacity: 0; transition: all 0.3s; pointer-events: none;
+  white-space: nowrap; z-index: 100;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: absolute; inset: 0; z-index: 50;
+  background: rgba(26,22,18,0.5); backdrop-filter: blur(4px);
+  display: flex; align-items: flex-end;
+  opacity: 0; pointer-events: none; transition: opacity 0.25s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal-sheet {
+  background: var(--parchment); width: 100%;
+  border-radius: 16px 16px 0 0;
+  padding: 1.25rem;
+  transform: translateY(100%);
+  transition: transform 0.3s ease;
+}
+.modal-overlay.open .modal-sheet { transform: translateY(0); }
+.modal-handle {
+  width: 36px; height: 4px; border-radius: 2px;
+  background: var(--border2); margin: 0 auto 1.25rem;
+}
+.modal-title {
+  font-family: 'Lora', serif;
+  font-size: 1.1rem; font-weight: 500; color: var(--ink);
+  margin-bottom: 1rem;
+}
+.location-options { display: flex; flex-direction: column; gap: 6px; }
+.loc-opt {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--paper); border: 1px solid var(--border);
+  border-radius: 8px; padding: 0.85rem 1rem;
+  cursor: pointer; transition: all 0.2s;
+}
+.loc-opt:hover { border-color: var(--gold); background: var(--gold-dim); }
+.loc-opt-icon { font-size: 18px; }
+.loc-opt-text { font-size: 13px; color: var(--ink2); }
+.loc-opt-sub { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.anim-in { animation: fadeIn 0.35s ease forwards; }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ══ SCREEN: DASHBOARD ══ -->
+  <div class="screen active" id="screen-home">
+    <div class="topbar">
+      <div class="topbar-row">
+        <div>
+          <div class="topbar-title">Field Journal</div>
+          <div class="topbar-sub">DAY 4 · LANGTANG VALLEY PROGRAM</div>
+        </div>
+        <div class="icon-btn" onclick="goTo('screen-export')">📤</div>
+      </div>
+    </div>
+    <div class="scroll-body">
+      <div class="program-banner anim-in">
+        <div class="prog-eyebrow">Yātrā · Active program</div>
+        <div class="prog-name">Himalayan Climate &amp; Ecology Immersion</div>
+        <div class="prog-meta">
+          <span>📍 Langtang Village, 3,430m</span>
+          <span>Oct 14–Nov 4</span>
+        </div>
+        <div class="prog-pills">
+          <span class="prog-pill">Environmental Science</span>
+          <span class="prog-pill">12 cohort members</span>
+          <span class="prog-pill">3 weeks</span>
+        </div>
+      </div>
+
+      <div class="day-progress anim-in">
+        <div class="dp-row">
+          <span class="dp-label">Program progress</span>
+          <span class="dp-val">Day 4 of 21</span>
+        </div>
+        <div class="dp-bar"><div class="dp-fill" style="width:19%"></div></div>
+        <div class="dp-days">
+          <div class="dp-day done">1</div>
+          <div class="dp-day done">2</div>
+          <div class="dp-day done">3</div>
+          <div class="dp-day today">4</div>
+          <div class="dp-day">5</div>
+          <div class="dp-day">6</div>
+          <div class="dp-day">7</div>
+        </div>
+      </div>
+
+      <div class="section-label">Today's prompts</div>
+      <div class="prompt-cards">
+        <div class="prompt-card" style="--card-accent:#4E6E4E" onclick="openPrompt(0)">
+          <div class="prompt-icon">🌿</div>
+          <div class="prompt-body">
+            <div class="prompt-theme">Ecology observation</div>
+            <div class="prompt-text">What changes in vegetation have you noticed as you've gained altitude today?</div>
+          </div>
+          <div class="prompt-status"><div class="status-dot done"></div></div>
+        </div>
+        <div class="prompt-card" style="--card-accent:#3A6880" onclick="openPrompt(1)">
+          <div class="prompt-icon">🌊</div>
+          <div class="prompt-body">
+            <div class="prompt-theme">Climate evidence</div>
+            <div class="prompt-text">Document any visible signs of glacial retreat or meltwater around the Langtang Khola river system.</div>
+          </div>
+          <div class="prompt-status"><div class="status-dot partial"></div></div>
+        </div>
+        <div class="prompt-card" style="--card-accent:#C4963A" onclick="openPrompt(2)">
+          <div class="prompt-icon">🏘</div>
+          <div class="prompt-body">
+            <div class="prompt-theme">Community & adaptation</div>
+            <div class="prompt-text">How are local farming or grazing practices showing adaptation to changing climate conditions?</div>
+          </div>
+          <div class="prompt-status"><div class="status-dot"></div></div>
+        </div>
+      </div>
+
+      <div class="section-label" style="margin-top:1.25rem">Recent entries</div>
+      <div class="entries-list" id="entries-list">
+        <!-- populated by JS -->
+      </div>
+    </div>
+    <div class="fab" onclick="newEntry()">✎</div>
+    <div class="bottom-nav">
+      <button class="nav-tab active" onclick="switchTab(this,'screen-home')">
+        <div class="nav-tab-icon">📖</div>
+        <div class="nav-tab-label">Journal</div>
+      </button>
+      <button class="nav-tab" onclick="switchTab(this,'screen-prompts')">
+        <div class="nav-tab-icon">💡</div>
+        <div class="nav-tab-label">Prompts</div>
+      </button>
+      <button class="nav-tab" onclick="switchTab(this,'screen-export')">
+        <div class="nav-tab-icon">📊</div>
+        <div class="nav-tab-label">Portfolio</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN: WRITE ══ -->
+  <div class="screen" id="screen-write">
+    <div class="write-topbar">
+      <div class="write-topbar-row">
+        <button class="back-btn" onclick="goBack()">← Back</button>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)" id="write-date"></div>
+      </div>
+      <div class="prompt-banner" id="write-prompt-banner">
+        <strong>Today's prompt</strong>
+        <span id="write-prompt-text">Free entry</span>
+      </div>
+    </div>
+    <div class="write-meta">
+      <div class="meta-chip" onclick="openLocationPicker()">
+        <span class="meta-chip-icon">📍</span>
+        <span id="write-location">Add location</span>
+      </div>
+      <div class="meta-chip" onclick="cycleMood()">
+        <span id="write-mood-icon">🌤</span>
+        <span id="write-mood-label">Conditions</span>
+      </div>
+      <div class="meta-chip" onclick="addTag()">
+        <span class="meta-chip-icon">🏷</span>
+        <span>Tag</span>
+      </div>
+    </div>
+    <div class="write-area-wrap">
+      <textarea class="write-title-input" id="write-title" rows="2" placeholder="Give this entry a title..."></textarea>
+      <div class="write-divider"></div>
+      <textarea class="write-body-input" id="write-body" placeholder="Begin writing your observation... What did you see, hear, or learn? Be specific — details matter in field research."></textarea>
+      <div id="mood-section" style="margin-top:1.5rem;display:none">
+        <div class="section-label">How was this moment?</div>
+        <div class="mood-row">
+          <button class="mood-opt" onclick="selectMood(this,'Surprising')">😮<span>Surprising</span></button>
+          <button class="mood-opt" onclick="selectMood(this,'Unsettling')">😟<span>Unsettling</span></button>
+          <button class="mood-opt" onclick="selectMood(this,'Inspiring')">✨<span>Inspiring</span></button>
+          <button class="mood-opt" onclick="selectMood(this,'Confusing')">🤔<span>Confusing</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="write-toolbar">
+      <button class="toolbar-btn" onclick="toggleMoodSection()">😊 Mood</button>
+      <button class="toolbar-btn" onclick="insertTemplate()">📋 Template</button>
+      <button class="toolbar-btn toolbar-save" onclick="saveEntry()">Save entry →</button>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN: PROMPTS ══ -->
+  <div class="screen" id="screen-prompts">
+    <div class="topbar">
+      <div class="topbar-row">
+        <div>
+          <div class="topbar-title">Research Prompts</div>
+          <div class="topbar-sub">GUIDED FIELD OBSERVATIONS</div>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-body">
+      <div class="program-select">
+        <div class="prog-chip active">All themes</div>
+        <div class="prog-chip">Ecology</div>
+        <div class="prog-chip">Climate</div>
+        <div class="prog-chip">Community</div>
+        <div class="prog-chip">Personal</div>
+      </div>
+      <div id="prompts-list"></div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-tab" onclick="switchTab(this,'screen-home')">
+        <div class="nav-tab-icon">📖</div>
+        <div class="nav-tab-label">Journal</div>
+      </button>
+      <button class="nav-tab active" onclick="switchTab(this,'screen-prompts')">
+        <div class="nav-tab-icon">💡</div>
+        <div class="nav-tab-label">Prompts</div>
+      </button>
+      <button class="nav-tab" onclick="switchTab(this,'screen-export')">
+        <div class="nav-tab-icon">📊</div>
+        <div class="nav-tab-label">Portfolio</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN: ENTRY VIEW ══ -->
+  <div class="screen" id="screen-entry">
+    <div class="topbar">
+      <div class="topbar-row">
+        <button class="back-btn" onclick="goBack()">← Journal</button>
+        <div class="icon-btn" onclick="editEntry()">✏️</div>
+      </div>
+    </div>
+    <div class="entry-view-body" id="entry-view-body"></div>
+  </div>
+
+  <!-- ══ SCREEN: EXPORT / PORTFOLIO ══ -->
+  <div class="screen" id="screen-export">
+    <div class="topbar">
+      <div class="topbar-row">
+        <div>
+          <div class="topbar-title">My Portfolio</div>
+          <div class="topbar-sub">FIELDWORK DOCUMENTATION</div>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-body">
+      <div class="export-preview">
+        <div class="ep-header">
+          <div class="ep-program">Yātrā · Himalayan Climate & Ecology</div>
+          <div class="ep-student">Maya Patel</div>
+          <div class="ep-stats">
+            <div>
+              <div class="ep-stat-num" id="portfolio-entry-count">0</div>
+              <div class="ep-stat-label">Entries</div>
+            </div>
+            <div>
+              <div class="ep-stat-num" id="portfolio-word-count">0</div>
+              <div class="ep-stat-label">Words</div>
+            </div>
+            <div>
+              <div class="ep-stat-num">4</div>
+              <div class="ep-stat-label">Days</div>
+            </div>
+            <div>
+              <div class="ep-stat-num">3</div>
+              <div class="ep-stat-label">Locations</div>
+            </div>
+          </div>
+        </div>
+        <div class="ep-body">
+          <div class="ep-section-title">Entry log</div>
+          <div id="portfolio-entries"></div>
+        </div>
+      </div>
+      <div class="section-label">Export your portfolio</div>
+      <div class="export-actions">
+        <button class="export-btn" onclick="showToast('PDF generated — opening download...')">
+          <div class="export-btn-icon">📄</div>
+          <div>
+            <div class="export-btn-title">Academic PDF report</div>
+            <div class="export-btn-sub">Formatted for university submission with citations</div>
+          </div>
+          <div class="export-btn-arrow">›</div>
+        </button>
+        <button class="export-btn" onclick="showToast('Shared to cohort feed')">
+          <div class="export-btn-icon">👥</div>
+          <div>
+            <div class="export-btn-title">Share with cohort</div>
+            <div class="export-btn-sub">Contribute your observations to the group dataset</div>
+          </div>
+          <div class="export-btn-arrow">›</div>
+        </button>
+        <button class="export-btn" onclick="showToast('Sent to program coordinator')">
+          <div class="export-btn-icon">🎓</div>
+          <div>
+            <div class="export-btn-title">Submit for assessment</div>
+            <div class="export-btn-sub">Send to program coordinator for academic review</div>
+          </div>
+          <div class="export-btn-arrow">›</div>
+        </button>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-tab" onclick="switchTab(this,'screen-home')">
+        <div class="nav-tab-icon">📖</div>
+        <div class="nav-tab-label">Journal</div>
+      </button>
+      <button class="nav-tab" onclick="switchTab(this,'screen-prompts')">
+        <div class="nav-tab-icon">💡</div>
+        <div class="nav-tab-label">Prompts</div>
+      </button>
+      <button class="nav-tab active" onclick="switchTab(this,'screen-export')">
+        <div class="nav-tab-icon">📊</div>
+        <div class="nav-tab-label">Portfolio</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- LOCATION MODAL -->
+  <div class="modal-overlay" id="location-modal" onclick="if(event.target===this)closeModal('location-modal')">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-title">Tag a location</div>
+      <div class="location-options">
+        <div class="loc-opt" onclick="setLocation('Langtang Village')">
+          <div class="loc-opt-icon">🏔</div>
+          <div>
+            <div class="loc-opt-text">Langtang Village</div>
+            <div class="loc-opt-sub">3,430m · Current base</div>
+          </div>
+        </div>
+        <div class="loc-opt" onclick="setLocation('Kyanjin Gompa')">
+          <div class="loc-opt-icon">🕌</div>
+          <div>
+            <div class="loc-opt-text">Kyanjin Gompa</div>
+            <div class="loc-opt-sub">3,870m · Monastery site</div>
+          </div>
+        </div>
+        <div class="loc-opt" onclick="setLocation('Langtang Glacier')">
+          <div class="loc-opt-icon">🧊</div>
+          <div>
+            <div class="loc-opt-text">Langtang Glacier</div>
+            <div class="loc-opt-sub">4,100m · Study site</div>
+          </div>
+        </div>
+        <div class="loc-opt" onclick="setLocation('Langtang Khola')">
+          <div class="loc-opt-icon">🌊</div>
+          <div>
+            <div class="loc-opt-text">Langtang Khola River</div>
+            <div class="loc-opt-sub">River system observation point</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── DATA ──
+const PROMPTS = [
+  { icon:'🌿', theme:'Ecology observation', q:'What changes in vegetation have you noticed as you gained altitude today?', context:'The treeline in Langtang sits around 3,800m. Below it, mixed conifer and rhododendron forest gives way to alpine scrub. Your observations here contribute to phenological baseline data.', tags:['botany','altitude','phenology'] },
+  { icon:'🌊', theme:'Climate evidence', q:'Document any visible signs of glacial retreat or meltwater patterns around the Langtang Khola river system.', context:'Glacial retreat in Langtang has accelerated since the 1970s. The 2015 earthquake also dramatically altered the landscape. Look for lateral moraines, proglacial lakes, and sediment coloration.', tags:['glaciology','climate change','hydrology'] },
+  { icon:'🏘', theme:'Community & adaptation', q:'How are local farming or grazing practices showing adaptation to changing climate conditions?', context:'Langtang communities have historically grazed livestock across seasonal pastures. Changes in snowmelt timing are shifting these patterns. Interview local herders if possible.', tags:['ethnography','adaptation','agriculture'] },
+  { icon:'🗺', theme:'Spatial observation', q:'Sketch or describe the spatial relationship between the settlement, agricultural land, and the river system you observed today.', context:'Settlement patterns in high-altitude Nepal reflect centuries of risk management — distance from avalanche zones, proximity to water. Your spatial observations build on existing hazard mapping.', tags:['spatial','settlement','risk'] },
+  { icon:'📖', theme:'Personal reflection', q:'What assumption did you arrive with that today challenged or complicated?', context:'Field research changes us. This prompt is not assessed — it\'s for your own intellectual honesty. The most important learning often happens in the gap between expectation and reality.', tags:['reflection','personal','methodology'] },
+  { icon:'🔬', theme:'Research methodology', q:'What would you need to measure or collect to make today\'s observation academically citable?', context:'Translating field observation into research requires operationalising what you see. Think about units of measurement, sampling methods, and what a peer reviewer would ask for.', tags:['methodology','research design','data'] },
+];
+
+const SEED_ENTRIES = [
+  { id: 1, title: 'First view of the glacier terminus', time: 'Oct 14 · 09:32', location: 'Langtang Glacier', tags: ['glaciology','climate change'], mood: 'Unsettling', promptIdx: 1, body: 'The terminus is dramatically further back than the photographs in our pre-departure reading suggested. Standing at what must have been the edge of the ice just fifteen years ago, the lateral moraines form clear parallel lines up the valley walls — a visible record of the glacier\'s former extent. The meltwater stream running from the current terminus is a striking turquoise-grey from suspended glacial flour. Two local porters who have been working this route for over a decade confirmed what our eyes were already telling us: this is not the glacier they grew up seeing.', ai: 'This observation aligns with Shrestha et al. (2012) who documented a 38% reduction in Langtang glacier area between 1977–2010. The turquoise colouration you note is consistent with high rock flour content from active subglacial erosion — suggesting the retreat is ongoing rather than stabilised.' },
+  { id: 2, title: 'Yak grazing patterns at 3,800m', time: 'Oct 14 · 15:10', location: 'Langtang Village', tags: ['ethnography','adaptation'], mood: 'Inspiring', promptIdx: 2, body: 'Spoke briefly with Dorje, a herder whose family has been grazing yaks in the upper pastures for three generations. He said the summer grazing season now starts almost three weeks later than it did when he was young — the snow lingers longer at the higher pastures. But he also described how the lower pastures are now usable for longer into autumn. There\'s a complex rebalancing happening that simple "glaciers are retreating" narratives miss entirely.', ai: 'Your observation reflects community-based adaptation documented in Macfarlane et al. (2019) — indigenous pastoral knowledge often captures climate signals earlier and with more nuance than instrumental records. Dorje\'s observations about shifted seasonality are consistent with Mann-Kendall trend analysis of DHM Nepal temperature data (2020).' },
+];
+
+let entries = [...SEED_ENTRIES];
+let currentScreen = 'screen-home';
+let prevScreen = 'screen-home';
+let selectedMood = null;
+let currentPromptIdx = null;
+let editingEntryId = null;
+let writeLocation = '';
+let moodConditions = ['☀️ Clear','🌤 Partly cloudy','🌧 Overcast','❄️ Snow','🌫 Foggy'];
+let moodIdx = 1;
+
+// ── NAV ──
+function goTo(screenId) {
+  prevScreen = currentScreen;
+  const old = document.getElementById(currentScreen);
+  const next = document.getElementById(screenId);
+  old.classList.remove('active');
+  old.classList.add('slide-left');
+  setTimeout(() => old.classList.remove('slide-left'), 300);
+  next.classList.add('active');
+  currentScreen = screenId;
+}
+
+function goBack() {
+  const old = document.getElementById(currentScreen);
+  const prev = document.getElementById(prevScreen);
+  old.classList.remove('active');
+  prev.classList.add('active');
+  currentScreen = prevScreen;
+  prevScreen = 'screen-home';
+  renderEntries();
+  renderPortfolio();
+}
+
+function switchTab(btn, screenId) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  const old = document.getElementById(currentScreen);
+  old.classList.remove('active');
+  document.getElementById(screenId).classList.add('active');
+  currentScreen = screenId;
+  if (screenId === 'screen-export') renderPortfolio();
+}
+
+// ── ENTRIES ──
+function renderEntries() {
+  const list = document.getElementById('entries-list');
+  if (!entries.length) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">📝</div><div class="empty-text">No entries yet today.<br>Tap ✎ to write your first observation.</div></div>`;
+    return;
+  }
+  list.innerHTML = entries.map(e => `
+    <div class="entry-card anim-in" onclick="viewEntry(${e.id})">
+      <div class="entry-header">
+        <div class="entry-title">${e.title}</div>
+        <div class="entry-time">${e.time}</div>
+      </div>
+      <div class="entry-preview">${e.body}</div>
+      <div class="entry-footer">
+        ${e.location ? `<span class="entry-tag geo">📍 ${e.location}</span>` : ''}
+        ${e.tags.map(t => `<span class="entry-tag">${t}</span>`).join('')}
+        ${e.mood ? `<span class="entry-tag">${e.mood}</span>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function viewEntry(id) {
+  const e = entries.find(x => x.id === id);
+  if (!e) return;
+  editingEntryId = id;
+  const body = document.getElementById('entry-view-body');
+  body.innerHTML = `
+    <div class="ev-meta">
+      <div class="ev-chip">📅 ${e.time}</div>
+      ${e.location ? `<div class="ev-chip">📍 ${e.location}</div>` : ''}
+      ${e.mood ? `<div class="ev-chip">${e.mood}</div>` : ''}
+    </div>
+    <div class="ev-title">${e.title}</div>
+    ${e.promptIdx !== undefined ? `<div class="ev-prompt-ref">"${PROMPTS[e.promptIdx].q}"</div>` : ''}
+    <div class="ev-body">${e.body}</div>
+    ${e.ai ? `
+    <div class="ev-ai-section" style="margin-top:1.5rem">
+      <div class="ev-ai-header">
+        <span style="font-size:14px">🔬</span>
+        <span class="ev-ai-label">AI research connection</span>
+        <span class="ai-badge">Auto-generated</span>
+      </div>
+      <div class="ev-ai-body">${e.ai}</div>
+      <a class="ev-ai-link">→ View related literature in Research Library</a>
+    </div>` : ''}
+    <div style="height:2rem"></div>
+  `;
+  goTo('screen-entry');
+}
+
+// ── WRITE ──
+function newEntry(promptIdx) {
+  editingEntryId = null;
+  currentPromptIdx = promptIdx !== undefined ? promptIdx : null;
+  document.getElementById('write-title').value = '';
+  document.getElementById('write-body').value = '';
+  document.getElementById('write-location').textContent = 'Add location';
+  writeLocation = '';
+  selectedMood = null;
+  document.querySelectorAll('.mood-opt').forEach(m => m.classList.remove('selected'));
+  document.getElementById('mood-section').style.display = 'none';
+  moodIdx = 1;
+  document.getElementById('write-mood-icon').textContent = '🌤';
+  document.getElementById('write-mood-label').textContent = 'Conditions';
+
+  const now = new Date();
+  document.getElementById('write-date').textContent =
+    now.toLocaleDateString('en-US',{month:'short',day:'numeric'}) + ' · ' +
+    now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+
+  if (currentPromptIdx !== null) {
+    const p = PROMPTS[currentPromptIdx];
+    document.getElementById('write-prompt-text').textContent = p.q;
+  } else {
+    document.getElementById('write-prompt-text').textContent = 'Free field entry — write anything you observed.';
+  }
+  goTo('screen-write');
+}
+
+function openPrompt(idx) {
+  newEntry(idx);
+}
+
+function saveEntry() {
+  const title = document.getElementById('write-title').value.trim();
+  const body = document.getElementById('write-body').value.trim();
+  if (!title && !body) { showToast('Add something before saving'); return; }
+  const now = new Date();
+  const time = now.toLocaleDateString('en-US',{month:'short',day:'numeric'}) + ' · ' +
+    now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+
+  const tags = [];
+  if (currentPromptIdx !== null) tags.push(...PROMPTS[currentPromptIdx].tags.slice(0,2));
+
+  const entry = {
+    id: Date.now(),
+    title: title || 'Untitled observation',
+    time,
+    location: writeLocation,
+    tags,
+    mood: selectedMood,
+    promptIdx: currentPromptIdx,
+    body: body || '(no content)',
+    ai: null,
+  };
+  entries.unshift(entry);
+  showToast('Entry saved ✓');
+  setTimeout(() => { goBack(); renderEntries(); renderPortfolio(); }, 600);
+}
+
+function editEntry() {
+  const e = entries.find(x => x.id === editingEntryId);
+  if (!e) return;
+  document.getElementById('write-title').value = e.title;
+  document.getElementById('write-body').value = e.body;
+  writeLocation = e.location || '';
+  document.getElementById('write-location').textContent = e.location || 'Add location';
+  currentPromptIdx = e.promptIdx !== undefined ? e.promptIdx : null;
+  if (currentPromptIdx !== null) {
+    document.getElementById('write-prompt-text').textContent = PROMPTS[currentPromptIdx].q;
+  } else {
+    document.getElementById('write-prompt-text').textContent = 'Free field entry.';
+  }
+  document.getElementById('write-date').textContent = e.time;
+  goTo('screen-write');
+}
+
+// ── PROMPTS SCREEN ──
+function renderPrompts() {
+  const list = document.getElementById('prompts-list');
+  list.innerHTML = PROMPTS.map((p, i) => `
+    <div class="prompt-full-card" onclick="newEntry(${i})">
+      <div class="pfc-header">
+        <div class="pfc-icon">${p.icon}</div>
+        <div class="pfc-meta">
+          <div class="pfc-theme">${p.theme}</div>
+          <div class="pfc-question">${p.q}</div>
+        </div>
+      </div>
+      <div class="pfc-context">${p.context}</div>
+      <div class="pfc-tags">${p.tags.map(t=>`<span class="pfc-tag">${t}</span>`).join('')}</div>
+    </div>
+  `).join('');
+}
+
+// ── PORTFOLIO ──
+function renderPortfolio() {
+  const count = entries.length;
+  const words = entries.reduce((acc,e) => acc + e.body.split(/\s+/).filter(Boolean).length, 0);
+  document.getElementById('portfolio-entry-count').textContent = count;
+  document.getElementById('portfolio-word-count').textContent = words;
+  const el = document.getElementById('portfolio-entries');
+  if (!count) {
+    el.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:0.5rem 0">No entries yet.</div>`;
+    return;
+  }
+  el.innerHTML = entries.map(e => `
+    <div class="ep-entry-row">
+      <span>${e.title}</span>
+      <span class="ep-entry-date">${e.time.split('·')[0].trim()}</span>
+    </div>
+  `).join('');
+}
+
+// ── WRITE HELPERS ──
+function openLocationPicker() { document.getElementById('location-modal').classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function setLocation(loc) {
+  writeLocation = loc;
+  document.getElementById('write-location').textContent = loc;
+  closeModal('location-modal');
+}
+function cycleMood() {
+  moodIdx = (moodIdx + 1) % moodConditions.length;
+  const parts = moodConditions[moodIdx].split(' ');
+  document.getElementById('write-mood-icon').textContent = parts[0];
+  document.getElementById('write-mood-label').textContent = parts.slice(1).join(' ');
+}
+function toggleMoodSection() {
+  const s = document.getElementById('mood-section');
+  s.style.display = s.style.display === 'none' ? 'block' : 'none';
+}
+function selectMood(el, mood) {
+  document.querySelectorAll('.mood-opt').forEach(m => m.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedMood = mood;
+}
+function addTag() {
+  const tag = prompt('Add a tag (e.g. "glaciology"):');
+  if (tag) showToast(`Tag "${tag}" added`);
+}
+function insertTemplate() {
+  const ta = document.getElementById('write-body');
+  const tpl = `Location: \nTime: \nWeather conditions: \n\nObservation:\n\n\nWhat surprised me:\n\nQuestions this raises:\n`;
+  ta.value = ta.value ? ta.value + '\n\n' + tpl : tpl;
+  ta.focus();
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ── INIT ──
+renderEntries();
+renderPrompts();
+renderPortfolio();
+
+// auto-resize textareas
+document.querySelectorAll('textarea').forEach(ta => {
+  ta.addEventListener('input', function() {
+    this.style.height = 'auto';
+    this.style.height = this.scrollHeight + 'px';
+  });
+});
+</script>
+</body>
+</html>
